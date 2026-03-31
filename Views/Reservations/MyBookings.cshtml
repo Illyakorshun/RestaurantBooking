@@ -1,0 +1,128 @@
+@model List<RestaurantBooking.Models.Reservation>
+@{
+    ViewData["Title"] = "Мої бронювання";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Endurisko</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; padding: 30px 0; }
+        .card-main { max-width: 1000px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 25px; text-align: center; }
+        .card-body { padding: 30px; }
+        .booking-item { background: #f8f9fa; border-radius: 15px; padding: 15px; margin-bottom: 15px; border-left: 4px solid #667eea; }
+        .search-form { background: #f0f2f5; padding: 20px; border-radius: 15px; margin-bottom: 25px; }
+        .btn-search { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 10px 30px; border-radius: 50px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card-main">
+            <div class="card-header">
+                <h2 class="mb-0"><i class="fas fa-list me-2"></i>Мої бронювання</h2>
+                <p class="mb-0 mt-2">Знайдіть ваші бронювання за номером телефону</p>
+            </div>
+            <div class="card-body">
+                <!-- Форма пошуку -->
+                <div class="search-form">
+                    <form method="get" asp-action="MyBookings">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <input type="tel" name="phone" class="form-control form-control-lg" 
+                                       placeholder="Введіть ваш номер телефону (наприклад: +380991234567)" 
+                                       value="@Context.Request.Query["phone"]" />
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-search w-100">
+                                    <i class="fas fa-search me-2"></i>Знайти
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Success"]</div>
+                }
+                
+                @if (Model != null && Model.Any())
+                {
+                    <h4 class="mb-3">Знайдено @Model.Count бронювань</h4>
+                    @foreach (var item in Model)
+                    {
+                        <div class="booking-item">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <strong><i class="fas fa-calendar-alt"></i> Дата:</strong>
+                                    <p>@item.Date.ToString("dd.MM.yyyy")</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong><i class="fas fa-clock"></i> Час:</strong>
+                                    <p>@item.Time</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong><i class="fas fa-chair"></i> Стіл:</strong>
+                                    <p>@(item.Table?.Name ?? "Невідомо")</p>
+                                </div>
+                                <div class="col-md-2">
+                                    <strong><i class="fas fa-users"></i> Гостей:</strong>
+                                    <p>@item.Guests</p>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong><i class="fas fa-info-circle"></i> Статус:</strong>
+                                    <p>
+                                        @if (item.Status == "confirmed")
+                                        {
+                                            <span class="badge bg-success">Підтверджено</span>
+                                        }
+                                        else if (item.Status == "cancelled")
+                                        {
+                                            <span class="badge bg-danger">Скасовано</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning">@item.Status</span>
+                                        }
+                                    </p>
+                                </div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(item.Notes))
+                            {
+                                <div class="mt-2">
+                                    <small class="text-muted"><i class="fas fa-comment"></i> Побажання: @item.Notes</small>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                else if (!string.IsNullOrEmpty(Context.Request.Query["phone"]))
+                {
+                    <div class="alert alert-info text-center">
+                        <i class="fas fa-info-circle fa-2x mb-2"></i>
+                        <p>За номером @Context.Request.Query["phone"] не знайдено бронювань.</p>
+                        <a href="/Reservations/Create" class="btn btn-primary mt-2">Забронювати столик</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                        <h4>Введіть номер телефону для пошуку</h4>
+                        <p class="text-muted">Введіть номер, який ви вказували при бронюванні</p>
+                        <a href="/Reservations/Create" class="btn btn-primary mt-2">Забронювати столик</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

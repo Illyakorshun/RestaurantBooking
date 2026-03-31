@@ -1,0 +1,105 @@
+﻿@model RestaurantBooking.Models.MenuItem
+@{
+    ViewData["Title"] = "Додати страву";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Endurisko</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea, #764ba2); padding: 50px 0; }
+        .form-card { max-width: 700px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #28a745, #20c997); color: white; padding: 25px; text-align: center; }
+        .card-body { padding: 40px; }
+        .btn-save { background: linear-gradient(135deg, #28a745, #20c997); border: none; padding: 12px 30px; border-radius: 50px; font-weight: bold; }
+        .btn-back { background: #6c757d; border: none; padding: 12px 30px; border-radius: 50px; color: white; }
+        .form-control:focus { border-color: #28a745; box-shadow: 0 0 0 0.2rem rgba(40,167,69,0.25); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <div class="card-header">
+                <h2 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Додати страву</h2>
+                <p class="mb-0 mt-2">Заповніть інформацію про нову страву</p>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-action="Create" asp-controller="Menu">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-bold">Назва страви *</label>
+                        <input asp-for="Name" class="form-control" required />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Category" class="form-label fw-bold">Категорія *</label>
+                            <select asp-for="Category" class="form-control" required>
+                                <option value="starter">Закуска</option>
+                                <option value="main">Основна страва</option>
+                                <option value="dessert">Десерт</option>
+                                <option value="drink">Напій</option>
+                                <option value="special">Спецпропозиція</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Price" class="form-label fw-bold">Ціна (₴) *</label>
+                            <input asp-for="Price" type="number" step="1" class="form-control" required />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-bold">Опис</label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Calories" class="form-label fw-bold">Калорії (ккал)</label>
+                            <input asp-for="Calories" type="number" class="form-control" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="PreparationTime" class="form-label fw-bold">Час приготування (хв)</label>
+                            <input asp-for="PreparationTime" type="number" class="form-control" />
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input asp-for="IsAvailable" class="form-check-input" checked />
+                                <label asp-for="IsAvailable" class="form-check-label">Доступно</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input asp-for="IsPopular" class="form-check-input" />
+                                <label asp-for="IsPopular" class="form-check-label">Популярне</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-center mt-4">
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-save me-2"></i>Зберегти
+                        </button>
+                        <a href="/Menu/Manage" class="btn btn-back">
+                            <i class="fas fa-times me-2"></i>Скасувати
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

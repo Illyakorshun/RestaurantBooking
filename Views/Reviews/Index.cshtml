@@ -1,0 +1,121 @@
+﻿@model List<RestaurantBooking.Models.Review>
+@{
+    ViewData["Title"] = "Відгуки гостей";
+    var avgRating = ViewBag.AverageRating;
+    var totalReviews = ViewBag.TotalReviews;
+    var distribution = ViewBag.RatingDistribution as int[];
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px 0; }
+        .reviews-container { max-width: 1200px; margin: 0 auto; }
+        .review-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .rating-stars { color: #ffc107; font-size: 20px; }
+        .review-header { border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .btn-write-review { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 12px 30px; border-radius: 50px; font-weight: bold; }
+        .rating-bar { background: #e0e0e0; border-radius: 10px; height: 8px; overflow: hidden; }
+        .rating-bar-fill { background: #ffc107; height: 100%; }
+        .average-rating { font-size: 48px; font-weight: bold; color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container reviews-container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="review-card text-center">
+                    <h3>Загальний рейтинг</h3>
+                    <div class="average-rating">@avgRating.ToString("0.0")</div>
+                    <div class="rating-stars mb-2">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(avgRating))
+                            {
+                                <i class="fas fa-star"></i>
+                            }
+                            else if (i - 0.5 <= avgRating)
+                            {
+                                <i class="fas fa-star-half-alt"></i>
+                            }
+                            else
+                            {
+                                <i class="far fa-star"></i>
+                            }
+                        }
+                    </div>
+                    <p>На основі @totalReviews відгуків</p>
+                    
+                    <div class="mt-4">
+                        @for (int i = 5; i >= 1; i--)
+                        {
+                            var count = distribution?[i - 1] ?? 0;
+                            var percent = totalReviews > 0 ? (count * 100 / totalReviews) : 0;
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="me-2">@i <i class="fas fa-star text-warning"></i></span>
+                                <div class="rating-bar flex-grow-1">
+                                    <div class="rating-bar-fill" style="width: @percent%"></div>
+                                </div>
+                                <span class="ms-2">@count</span>
+                            </div>
+                        }
+                    </div>
+                    
+                    <hr>
+                    <a href="/Reviews/Create" class="btn btn-write-review">
+                        <i class="fas fa-pen me-2"></i>Написати відгук
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-md-8">
+                <div class="review-card">
+                    <h3><i class="fas fa-comments me-2"></i>Відгуки гостей</h3>
+                    @if (Model.Any())
+                    {
+                        @foreach (var review in Model)
+                        {
+                            <div class="review-card">
+                                <div class="review-header d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong><i class="fas fa-user-circle me-2"></i>@review.CustomerName</strong>
+                                        <div class="rating-stars mt-1">
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= review.Rating)
+                                                {
+                                                    <i class="fas fa-star"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="far fa-star"></i>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">@review.CreatedAt.ToString("dd.MM.yyyy")</small>
+                                </div>
+                                <p class="mb-0">@review.Comment</p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-comment-dots fa-4x text-muted mb-3"></i>
+                            <p>Ще немає відгуків. Будьте першим!</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

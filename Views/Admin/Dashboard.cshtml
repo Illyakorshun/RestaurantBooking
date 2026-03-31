@@ -1,0 +1,176 @@
+﻿@{
+    ViewData["Title"] = "Дашборд адміністратора";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background: #f0f2f5; padding: 20px 0; }
+        .stat-card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); transition: transform 0.3s; margin-bottom: 20px; border-left: 4px solid; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-value { font-size: 32px; font-weight: bold; }
+        .stat-title { color: #6c757d; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+        .chart-card { background: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        .btn-report { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 10px 25px; border-radius: 50px; }
+        .btn-report:hover { color: white; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-chart-line me-2"></i>Дашборд адміністратора</h2>
+            <a href="/Admin/Reports" class="btn btn-report">
+                <i class="fas fa-file-alt me-2"></i>Звіти
+            </a>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="border-left-color: #667eea;">
+                    <div class="stat-title">Всього столів</div>
+                    <div class="stat-value">@ViewBag.TotalTables</div>
+                    <small>Активних: @ViewBag.ActiveTables</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="border-left-color: #28a745;">
+                    <div class="stat-title">Всього бронювань</div>
+                    <div class="stat-value">@ViewBag.TotalBookings</div>
+                    <small>Сьогодні: @ViewBag.TodayBookings</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="border-left-color: #ffc107;">
+                    <div class="stat-title">Всього гостей</div>
+                    <div class="stat-value">@ViewBag.TotalGuests</div>
+                    <small>Сьогодні: @ViewBag.TodayGuests</small>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-card" style="border-left-color: #dc3545;">
+                    <div class="stat-title">Відгуки</div>
+                    <div class="stat-value">@ViewBag.AverageRating.ToString("0.0") ⭐</div>
+                    <small>Всього: @ViewBag.TotalReviews | Очікує: @ViewBag.PendingReviews</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="stat-card">
+                    <div class="stat-title">Популярний час</div>
+                    <div class="stat-value">@ViewBag.PopularTime</div>
+                    <small>Найбільше бронювань</small>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="stat-card">
+                    <div class="stat-title">Найпопулярніший стіл</div>
+                    <div class="stat-value">@ViewBag.PopularTable</div>
+                    <small>Найчастіше обирають гості</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Графіки -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="chart-card">
+                    <h5><i class="fas fa-chart-line me-2"></i>Динаміка бронювань (останні 7 днів)</h5>
+                    <canvas id="bookingsChart" height="300"></canvas>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="chart-card">
+                    <h5><i class="fas fa-chart-pie me-2"></i>Популярний час</h5>
+                    <canvas id="timeChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-12">
+                <div class="chart-card">
+                    <h5><i class="fas fa-chart-bar me-2"></i>Бронювання по місяцях (@DateTime.Today.Year)</h5>
+                    <canvas id="monthlyChart" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Завантаження даних для графіків
+        fetch('/Admin/GetBookingsData')
+            .then(res => res.json())
+            .then(data => {
+                // Графік бронювань
+                new Chart(document.getElementById('bookingsChart'), {
+                    type: 'line',
+                    data: {
+                        labels: data.dates,
+                        datasets: [{
+                            label: 'Кількість бронювань',
+                            data: data.counts,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102,126,234,0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top' }
+                        }
+                    }
+                });
+                
+                // Графік часу
+                new Chart(document.getElementById('timeChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: data.times,
+                        datasets: [{
+                            data: data.timeCounts,
+                            backgroundColor: ['#667eea', '#764ba2', '#28a745', '#ffc107', '#dc3545', '#17a2b8']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true
+                    }
+                });
+                
+                // Місячний графік
+                new Chart(document.getElementById('monthlyChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Січ', 'Лют', 'Бер', 'Кві', 'Тра', 'Чер', 'Лип', 'Сер', 'Вер', 'Жов', 'Лис', 'Гру'],
+                        datasets: [{
+                            label: 'Бронювань',
+                            data: data.monthlyStats,
+                            backgroundColor: '#667eea',
+                            borderRadius: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { position: 'top' }
+                        }
+                    }
+                });
+            });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

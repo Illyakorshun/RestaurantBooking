@@ -1,0 +1,43 @@
+@{
+    ViewData["Title"] = "Головна";
+}
+
+<div class="hero-section">
+    <div class="container text-center text-white py-5">
+        <h1 class="display-3 fw-bold animate__animated animate__fadeInUp">Ласкаво просимо!</h1>
+        <p class="lead fs-3 mt-3 animate__animated animate__fadeInUp animate__delay-1s">
+            Ресторан Endurisko
+        </p>
+        <p class="mt-4 animate__animated animate__fadeInUp animate__delay-2s">
+            <a href="/Reservations/Create" class="btn btn-book btn-lg px-5">
+                <i class="fas fa-calendar-alt me-2"></i>Забронювати столик
+            </a>
+        </p>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-chair fa-3x text-primary"></i>
+                <h3 class="mt-3">@ViewBag.TablesCount</h3>
+                <p class="text-muted">Зручних столів</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-calendar-check fa-3x text-success"></i>
+                <h3 class="mt-3">@ViewBag.BookingsToday</h3>
+                <p class="text-muted">Бронювань сьогодні</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card text-center">
+                <i class="fas fa-star fa-3x text-warning"></i>
+                <h3 class="mt-3">4.9</h3>
+                <p class="text-muted">Рейтинг гостей</p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,266 @@
+@model RestaurantBooking.Models.Reservation
+@{
+ViewData["Title"] = "Бронювання столу";
+var tables = ViewBag.Tables as List<RestaurantBooking.Models.Table>;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Бронювання - La Belle Époque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 50px 0;
+        }
+        .booking-card {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .card-body {
+            padding: 40px;
+        }
+        .table-card {
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .table-card.selected {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+        .table-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .btn-book {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 40px;
+            font-weight: bold;
+            font-size: 18px;
+            border-radius: 50px;
+            color: white;
+        }
+        .btn-book:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+            color: white;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25);
+        }
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="booking-card">
+        <div class="card-header">
+            <h2><i class="fas fa-calendar-alt me-2"></i>Забронювати столик</h2>
+            <p class="mb-0">Оберіть зручний час та стіл для вашого візиту</p>
+        </div>
+        <div class="card-body">
+            @if (TempData["Error"] != null)
+            {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+            }
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+            {
+            <div class="alert alert-danger">
+                <strong>Помилка!</strong> Будь ласка, виправте помилки:
+                <ul>
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                    <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
+            }
+
+            <form method="post" asp-action="Create" asp-controller="Reservations">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Ваше ім'я *</label>
+                        <input type="text" name="CustomerName" class="form-control" required value="@Model?.CustomerName" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Телефон *</label>
+                        <input type="tel" name="CustomerPhone" class="form-control" required value="@Model?.CustomerPhone" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Email</label>
+                        <input type="email" name="CustomerEmail" class="form-control" value="@Model?.CustomerEmail" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Кількість гостей *</label>
+                        <input type="number" name="Guests" class="form-control" min="1" max="20" required value="@(Model?.Guests > 0 ? Model.Guests : 2)" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Дата *</label>
+                        <input type="date" name="Date" class="form-control" required value="@(Model?.Date != default ? Model.Date.ToString("yyyy-MM-dd") : DateTime.Today.ToString("yyyy-MM-dd"))" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Час *</label>
+                        <select name="Time" class="form-control" required>
+                            <option value="">Оберіть час</option>
+                            <option value="12:00" selected="@(Model?.Time == "12:00")">12:00</option>
+                            <option value="13:00" selected="@(Model?.Time == "13:00")">13:00</option>
+                            <option value="14:00" selected="@(Model?.Time == "14:00")">14:00</option>
+                            <option value="15:00" selected="@(Model?.Time == "15:00")">15:00</option>
+                            <option value="16:00" selected="@(Model?.Time == "16:00")">16:00</option>
+                            <option value="17:00" selected="@(Model?.Time == "17:00")">17:00</option>
+                            <option value="18:00" selected="@(Model?.Time == "18:00")">18:00</option>
+                            <option value="19:00" selected="@(Model?.Time == "19:00")">19:00</option>
+                            <option value="20:00" selected="@(Model?.Time == "20:00")">20:00</option>
+                            <option value="21:00" selected="@(Model?.Time == "21:00")">21:00</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Оберіть стіл *</label>
+                    <div class="row">
+                        @if (tables != null && tables.Any())
+                        {
+                        @foreach (var table in tables)
+                        {
+                        <div class="col-md-4 col-lg-3 mb-3">
+                            <div class="table-card @(Model?.TableId == table.Id ? "selected" : "")" data-table-id="@table.Id">
+                                <i class="fas fa-chair fa-3x text-primary mb-2"></i>
+                                <h6 class="mb-1">@table.Name</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-users"></i> @table.Capacity осіб<br>
+                                    @if (table.Location == "window")
+                                    {
+                                    <span><i class="fas fa-window-maximize"></i> Біля вікна</span>
+                                    }
+                                    else if (table.Location == "vip")
+                                    {
+                                    <span><i class="fas fa-crown"></i> VIP зона</span>
+                                    }
+                                    else if (table.Location == "terrace")
+                                    {
+                                    <span><i class="fas fa-tree"></i> Тераса</span>
+                                    }
+                                    else
+                                    {
+                                    <span><i class="fas fa-building"></i> Основний зал</span>
+                                    }
+                                </small>
+                            </div>
+                        </div>
+                        }
+                        }
+                        else
+                        {
+                        <div class="col-12">
+                            <div class="alert alert-warning">Немає доступних столів. Будь ласка, зверніться до адміністратора.</div>
+                        </div>
+                        }
+                    </div>
+                    <input type="hidden" name="TableId" id="selectedTableId" value="@Model?.TableId" />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Додаткові побажання</label>
+                    <textarea name="Notes" class="form-control" rows="3" placeholder="Алергія, вегетаріанське меню, особливі випадки...">@Model?.Notes</textarea>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-book">
+                        <i class="fas fa-check-circle me-2"></i>Забронювати
+                    </button>
+                    <a href="/" class="btn btn-outline-secondary ms-3">
+                        <i class="fas fa-times"></i> Скасувати
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Вибір столу
+    document.querySelectorAll('.table-card').forEach(card => {
+        card.addEventListener('click', function() {
+            document.querySelectorAll('.table-card').forEach(c => c.classList.remove('selected'));
+            this.classList.add('selected');
+            document.getElementById('selectedTableId').value = this.dataset.tableId;
+        });
+    });
+
+    // Перевірка перед відправкою
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const tableId = document.getElementById('selectedTableId').value;
+        if (!tableId) {
+            e.preventDefault();
+            alert('Будь ласка, оберіть стіл');
+            return false;
+        }
+
+        const name = document.querySelector('[name="CustomerName"]').value;
+        if (!name.trim()) {
+            e.preventDefault();
+            alert('Будь ласка, введіть ваше ім\'я');
+            return false;
+        }
+
+        const phone = document.querySelector('[name="CustomerPhone"]').value;
+        if (!phone.trim()) {
+            e.preventDefault();
+            alert('Будь ласка, введіть номер телефону');
+            return false;
+        }
+
+        const date = document.querySelector('[name="Date"]').value;
+        if (!date) {
+            e.preventDefault();
+            alert('Будь ласка, оберіть дату');
+            return false;
+        }
+
+        const time = document.querySelector('[name="Time"]').value;
+        if (!time) {
+            e.preventDefault();
+            alert('Будь ласка, оберіть час');
+            return false;
+        }
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

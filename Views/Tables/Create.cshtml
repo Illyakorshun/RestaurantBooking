@@ -1,0 +1,151 @@
+@model RestaurantBooking.Models.Table
+@{
+    ViewData["Title"] = "Додати стіл";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - La Belle Époque</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 50px 0;
+        }
+        .form-card {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        .card-body {
+            padding: 40px;
+        }
+        .btn-save {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 16px;
+            color: white;
+        }
+        .btn-save:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+        .btn-back {
+            background: #6c757d;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            color: white;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <div class="card-header">
+                <h2 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Додати новий стіл</h2>
+                <p class="mb-0 mt-2">Заповніть інформацію про стіл</p>
+            </div>
+            <div class="card-body">
+                @if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Any()))
+                {
+                    <div class="alert alert-danger">
+                        <strong>Помилка!</strong> Будь ласка, виправте помилки:
+                        <ul class="mb-0 mt-2">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <li>@error.ErrorMessage</li>
+                            }
+                        </ul>
+                    </div>
+                }
+                
+                <form method="post" asp-action="Create" asp-controller="Tables">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-bold">
+                            <i class="fas fa-tag me-1"></i>Назва столу *
+                        </label>
+                        <input asp-for="Name" class="form-control" placeholder="Наприклад: Стіл 1, VIP столик" required />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                        <small class="text-muted">Введіть назву столу (наприклад: Стіл 1, Стіл 2, VIP зона)</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Capacity" class="form-label fw-bold">
+                            <i class="fas fa-users me-1"></i>Кількість місць *
+                        </label>
+                        <input asp-for="Capacity" type="number" class="form-control" min="1" max="20" required />
+                        <span asp-validation-for="Capacity" class="text-danger"></span>
+                        <small class="text-muted">Скільки людей може сидіти за цим столом</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Location" class="form-label fw-bold">
+                            <i class="fas fa-map-marker-alt me-1"></i>Розташування
+                        </label>
+                        <select asp-for="Location" class="form-control">
+                            <option value="main">Основний зал</option>
+                            <option value="window">Біля вікна</option>
+                            <option value="vip">VIP зона</option>
+                            <option value="terrace">Тераса</option>
+                            <option value="bar">Барна стійка</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-bold">
+                            <i class="fas fa-info-circle me-1"></i>Опис
+                        </label>
+                        <textarea asp-for="Description" class="form-control" rows="3" 
+                                  placeholder="Додатковий опис столу (наприклад: біля вікна, з видом на місто...)"></textarea>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                            <label asp-for="IsActive" class="form-check-label fw-bold">
+                                <i class="fas fa-check-circle text-success me-1"></i>Активний стіл
+                            </label>
+                        </div>
+                        <small class="text-muted">Якщо стіл неактивний, його не буде видно при бронюванні</small>
+                    </div>
+                    
+                    <div class="d-flex gap-3 justify-content-center">
+                        <button type="submit" class="btn btn-save">
+                            <i class="fas fa-save me-2"></i>Зберегти
+                        </button>
+                        <a href="/Tables" class="btn btn-back">
+                            <i class="fas fa-times me-2"></i>Скасувати
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

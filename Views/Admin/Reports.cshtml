@@ -1,0 +1,110 @@
+﻿@{
+    ViewData["Title"] = "Звіти";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Endurisko</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background: #f0f2f5; padding: 30px 0; }
+        .card-main { max-width: 800px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); overflow: hidden; }
+        .card-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 25px; text-align: center; }
+        .card-body { padding: 30px; }
+        .btn-generate { background: linear-gradient(135deg, #28a745, #20c997); color: white; border: none; padding: 12px 30px; border-radius: 50px; font-weight: bold; }
+        .form-control:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102,126,234,0.25); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card-main">
+            <div class="card-header">
+                <h2 class="mb-0"><i class="fas fa-file-alt me-2"></i>Генерація звітів</h2>
+                <p class="mb-0 mt-2">Виберіть період та тип звіту</p>
+            </div>
+            <div class="card-body">
+                <form method="post" asp-action="GenerateReport" asp-controller="Admin">
+                    @Html.AntiForgeryToken()
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Дата від</label>
+                            <input type="date" name="dateFrom" class="form-control" required 
+                                   value="@DateTime.Today.AddDays(-30).ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Дата до</label>
+                            <input type="date" name="dateTo" class="form-control" required 
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Тип звіту</label>
+                        <select name="reportType" class="form-control" required>
+                            <option value="bookings">Детальний звіт по бронюваннях</option>
+                            <option value="statistics">Статистика по днях</option>
+                        </select>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Звіт буде згенеровано у форматі CSV та завантажено на ваш комп'ютер.
+                    </div>
+                    
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-generate">
+                            <i class="fas fa-download me-2"></i>Згенерувати звіт
+                        </button>
+                        <a href="/Admin/Dashboard" class="btn btn-secondary ms-3">
+                            <i class="fas fa-arrow-left me-2"></i>Повернутися
+                        </a>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <h5><i class="fas fa-chart-simple me-2"></i>Швидка статистика</h5>
+                <div class="row mt-3">
+                    <div class="col-md-4 text-center">
+                        <div class="p-3 bg-light rounded">
+                            <h3 id="totalBookings">-</h3>
+                            <small>Всього бронювань</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="p-3 bg-light rounded">
+                            <h3 id="totalGuests">-</h3>
+                            <small>Всього гостей</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <div class="p-3 bg-light rounded">
+                            <h3 id="avgGuests">-</h3>
+                            <small>Середня кількість гостей</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Завантаження статистики
+        fetch('/Admin/GetBookingsData')
+            .then(res => res.json())
+            .then(data => {
+                const total = data.counts.reduce((a, b) => a + b, 0);
+                const totalGuests = total * 2.5; // Приблизно
+                document.getElementById('totalBookings').innerText = total;
+                document.getElementById('totalGuests').innerText = Math.round(totalGuests);
+                document.getElementById('avgGuests').innerText = (totalGuests / total).toFixed(1);
+            });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
